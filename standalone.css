@@ -3173,3 +3173,17 @@ body.nav-menu-open {
     .ni-lightbox-prev { left: 24%; }
     .ni-lightbox-next { right: 24%; }
 }
+
+window.prevGallery = function () {
+  const grid = document.getElementById('galleryGrid');
+  if (!grid) return;
+  const step = grid.clientWidth * 0.85;
+  grid.scrollBy({ left: -step, behavior: 'smooth' });
+};
+
+window.nextGallery = function () {
+  const grid = document.getElementById('galleryGrid');
+  if (!grid) return;
+  const step = grid.clientWidth * 0.85;
+  grid.scrollBy({ left: step, behavior: 'smooth' });
+};
