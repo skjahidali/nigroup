@@ -17,7 +17,7 @@
 .about-hero::before {
     content: '';
     position: absolute; inset: 0; z-index: -3;
-    background-image: url('https://images.pexels.com/photos/1396122/pexels-photo-1396122.jpeg?auto=compress&cs=tinysrgb&w=1600');
+    background-image: url('Project Photo/IRIS/IRIS_Brochure_20241202_155121_0000-5.jpg');
     background-size: cover;
     background-position: center;
     transform: scale(1.07);
