@@ -17,7 +17,7 @@
 .about-hero::before {
     content: '';
     position: absolute; inset: 0; z-index: -3;
-    background-image: url('Project Photo/IRIS/IRIS_Brochure_20241202_155121_0000-5.jpg');
+    background-image: url('Project Photo/INVICTA - Kalikapur/WhatsApp Image 2025-07-27 at 1.08.12 PM.jpeg');
     background-size: cover;
     background-position: center;
     transform: scale(1.07);
