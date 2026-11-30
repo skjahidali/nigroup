@@ -1,0 +1,323 @@
+
+/* ================================================
+   NI GROUP - GLOBAL PREMIUM MOTION SYSTEM
+   Website-wide animation stylesheet
+================================================ */
+
+/* GLOBAL SETTINGS */
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* --------------------------------
+   1. SCROLL REVEAL ANIMATIONS
+-------------------------------- */
+
+.motion-reveal {
+    opacity: 1;
+    transform: none;
+}
+
+.motion-enabled .motion-reveal {
+    opacity: 0;
+    transform: translateY(35px);
+    transition:
+        opacity .8s cubic-bezier(.2,.8,.2,1),
+        transform .8s cubic-bezier(.2,.8,.2,1);
+}
+
+.motion-enabled .motion-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Directional reveal */
+
+.motion-enabled .motion-left {
+    opacity: 0;
+    transform: translateX(-40px);
+}
+
+.motion-enabled .motion-right {
+    opacity: 0;
+    transform: translateX(40px);
+}
+
+.motion-enabled .motion-zoom {
+    opacity: 0;
+    transform: scale(.94);
+}
+
+.motion-enabled .motion-left.is-visible,
+.motion-enabled .motion-right.is-visible,
+.motion-enabled .motion-zoom.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* --------------------------------
+   2. STAGGERED GRID ANIMATIONS
+-------------------------------- */
+
+.motion-enabled .motion-stagger > * {
+    opacity: 0;
+    transform: translateY(25px);
+    transition:
+        opacity .7s ease,
+        transform .7s cubic-bezier(.2,.8,.2,1);
+}
+
+.motion-enabled .motion-stagger.is-visible > * {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.motion-stagger.is-visible > *:nth-child(1) {
+    transition-delay: .08s;
+}
+
+.motion-stagger.is-visible > *:nth-child(2) {
+    transition-delay: .16s;
+}
+
+.motion-stagger.is-visible > *:nth-child(3) {
+    transition-delay: .24s;
+}
+
+.motion-stagger.is-visible > *:nth-child(4) {
+    transition-delay: .32s;
+}
+
+.motion-stagger.is-visible > *:nth-child(5) {
+    transition-delay: .40s;
+}
+
+.motion-stagger.is-visible > *:nth-child(6) {
+    transition-delay: .48s;
+}
+
+/* --------------------------------
+   3. GLOBAL BUTTON EFFECTS
+-------------------------------- */
+
+button,
+.btn,
+.button,
+a.btn,
+.project-link {
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease,
+        background-color .3s ease,
+        color .3s ease;
+}
+
+button:hover,
+.btn:hover,
+.button:hover,
+a.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(15,23,42,.14);
+}
+
+button:active,
+.btn:active,
+.button:active {
+    transform: scale(.97);
+}
+
+/* --------------------------------
+   4. NAVIGATION EFFECTS
+-------------------------------- */
+
+.header,
+header.header {
+    transition:
+        box-shadow .35s ease,
+        background-color .35s ease;
+}
+
+.nav-link,
+nav a,
+.nav-desktop a {
+    transition:
+        color .3s ease,
+        opacity .3s ease;
+}
+
+.nav-link:hover,
+nav a:hover,
+.nav-desktop a:hover {
+    color: var(--accent);
+}
+
+/* --------------------------------
+   5. PREMIUM IMAGE EFFECTS
+-------------------------------- */
+
+.project-card img,
+.vm-card img,
+.gallery-item img,
+.property-card img,
+.blog-card img,
+.testimonial-card img {
+    transition: transform .8s cubic-bezier(.2,.8,.2,1);
+}
+
+.project-card:hover img,
+.vm-card:hover img,
+.gallery-item:hover img,
+.property-card:hover img,
+.blog-card:hover img {
+    transform: scale(1.045);
+}
+
+/* --------------------------------
+   6. UNIVERSAL CARD HOVER
+-------------------------------- */
+
+.feature-card,
+.service-card,
+.testimonial-card,
+.blog-card,
+.property-card {
+    transition:
+        transform .4s ease,
+        box-shadow .4s ease,
+        border-color .4s ease;
+}
+
+.feature-card:hover,
+.service-card:hover,
+.testimonial-card:hover,
+.blog-card:hover,
+.property-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 20px 45px rgba(15,23,42,.12);
+}
+
+/* --------------------------------
+   7. SECTION BACKGROUND MOTION
+-------------------------------- */
+
+.vm-section,
+.projects,
+.features-section,
+.services-section {
+    isolation: isolate;
+}
+
+.motion-float {
+    animation: niFloat 6s ease-in-out infinite;
+}
+
+@keyframes niFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+/* --------------------------------
+   8. TEXT ANIMATION
+-------------------------------- */
+
+.section-title,
+.section-heading {
+    transition: color .35s ease;
+}
+
+.section-title:hover,
+.section-heading:hover {
+    color: var(--primary);
+}
+
+/* --------------------------------
+   9. FORM ELEMENTS
+-------------------------------- */
+
+input,
+textarea,
+select {
+    transition:
+        border-color .3s ease,
+        box-shadow .3s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+}
+
+/* --------------------------------
+   10. PAGE LOAD
+-------------------------------- */
+
+@keyframes niPageLoad {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+body {
+    animation: niPageLoad .55s ease both;
+}
+
+/* --------------------------------
+   11. ACCESSIBILITY
+-------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+
+    .motion-enabled .motion-reveal,
+    .motion-enabled .motion-stagger > * {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/* --------------------------------
+   12. MOBILE PERFORMANCE
+-------------------------------- */
+
+@media (max-width: 768px) {
+    .motion-enabled .motion-reveal {
+        transform: translateY(20px);
+    }
+
+    .feature-card:hover,
+    .service-card:hover,
+    .testimonial-card:hover,
+    .blog-card:hover,
+    .property-card:hover {
+        transform: none;
+    }
+}

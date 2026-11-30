@@ -1111,6 +1111,221 @@ opacity:0;
 .project-link:hover { color: var(--accent) !important; }
 .project-tagline { color: var(--gray-500); font-size: 0.88rem; }
 
+
+/* ==========================================
+   NI GROUP - PROJECTS PREMIUM ANIMATIONS
+========================================== */
+
+/* 1. Smooth section entrance */
+
+.projects {
+    isolation: isolate;
+}
+
+.projects-grid {
+    perspective: 1200px;
+}
+
+/* 2. Project cards entrance */
+
+.project-card {
+    opacity: 0;
+    animation: projectFadeIn .9s ease forwards;
+    position: relative;
+    will-change: opacity;
+}
+
+.project-card:nth-child(1) {
+    animation-delay: .12s;
+}
+
+.project-card:nth-child(2) {
+    animation-delay: .28s;
+}
+
+.project-card:nth-child(3) {
+    animation-delay: .44s;
+}
+
+.project-card:nth-child(4) {
+    animation-delay: .60s;
+}
+
+.project-card:nth-child(5) {
+    animation-delay: .76s;
+}
+
+.project-card:nth-child(6) {
+    animation-delay: .92s;
+}
+
+@keyframes projectFadeIn {
+    from {
+        opacity: 0;
+        filter: blur(5px);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+/* 3. Premium card hover */
+
+.project-card {
+    transition:
+        transform .5s cubic-bezier(.2,.8,.2,1),
+        box-shadow .5s ease,
+        border-color .4s ease;
+}
+
+.project-card:hover {
+    transform: translateY(-10px) scale(1.012);
+    box-shadow: 0 28px 65px rgba(15,23,42,.17);
+    border-color: rgba(227,30,36,.25);
+}
+
+/* 4. Project image animation */
+
+.project-card img {
+    display: block;
+    width: 100%;
+    transition:
+        transform .8s cubic-bezier(.2,.8,.2,1),
+        filter .6s ease;
+}
+
+.project-card:hover img {
+    transform: scale(1.07);
+    filter: brightness(1.06);
+}
+
+/* 5. Image container clipping */
+
+.project-card {
+    isolation: isolate;
+}
+
+/* 6. Elegant image shine */
+
+.project-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        115deg,
+        transparent 25%,
+        rgba(255,255,255,.20) 48%,
+        transparent 70%
+    );
+    transform: translateX(-120%);
+    transition: transform .9s ease;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.project-card:hover::after {
+    transform: translateX(120%);
+}
+
+/* 7. Status badge animation */
+
+.project-status {
+    transition:
+        transform .35s ease,
+        box-shadow .35s ease;
+}
+
+.project-card:hover .project-status {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0,0,0,.12);
+}
+
+/* 8. Project information animation */
+
+.project-info {
+    position: relative;
+    transition: background .4s ease;
+}
+
+.project-name {
+    transition:
+        color .35s ease,
+        transform .35s ease;
+}
+
+.project-card:hover .project-name {
+    color: var(--accent);
+    transform: translateX(4px);
+}
+
+.project-meta {
+    transition: color .35s ease;
+}
+
+.project-card:hover .project-meta {
+    color: var(--primary);
+}
+
+/* 9. Subtle animated top line */
+
+.project-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(
+        90deg,
+        var(--accent),
+        var(--gold-light),
+        var(--primary)
+    );
+    z-index: 3;
+    transition: width .55s ease;
+}
+
+.project-card:hover::before {
+    width: 100%;
+}
+
+/* 10. Project links */
+
+.project-link {
+    transition: color .3s ease;
+}
+
+.project-card:hover .project-tagline {
+    color: var(--gray-700);
+}
+
+/* 11. Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .project-card,
+    .project-card img,
+    .project-card::before,
+    .project-card::after,
+    .project-info,
+    .project-name,
+    .project-status {
+        animation: none !important;
+        transition: none !important;
+        filter: none !important;
+    }
+
+    .project-card {
+        opacity: 1;
+    }
+
+    .project-card:hover,
+    .project-card:hover img {
+        transform: none;
+    }
+}
+
+
 /* ─── HOW WE WORK ─────────────────────────────── */
 .how-we-work {
     padding: 110px 0;
