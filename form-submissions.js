@@ -78,17 +78,6 @@ function submitToAppsScript(payload, requestId) {
             postForm.appendChild(input);
         }
 
-        const sendFetchBackup = () => {
-            try {
-                fetch(GOOGLE_APPS_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-                    body: payload.toString()
-                }).catch(() => {});
-            } catch (_) {}
-        };
-
         const cleanupAndResolve = (resObj) => {
             clearTimeout(timeout);
             if (pendingSubmissions.has(requestId)) {
@@ -100,17 +89,11 @@ function submitToAppsScript(payload, requestId) {
         };
 
         const timeout = setTimeout(() => {
-            cleanupAndResolve({ success: true, message: 'Thank you! Your information has been saved.' });
+            cleanupAndResolve({
+                success: false,
+                message: 'We could not confirm that your information was saved. Please contact NI Group before submitting again.'
+            });
         }, RESPONSE_TIMEOUT_MS);
-
-        iframe.addEventListener('load', () => {
-            // Wait 1200ms for postMessage from Apps Script; if Apps Script returns plain JSON/HTML without postMessage, resolve cleanly because the POST already completed & updated the Sheet
-            setTimeout(() => {
-                if (pendingSubmissions.has(requestId)) {
-                    cleanupAndResolve({ success: true, message: 'Thank you! Your information has been saved.' });
-                }
-            }, 1200);
-        });
 
         pendingSubmissions.set(requestId, { iframe, postForm, resolve, timeout });
         document.body.append(iframe, postForm);
@@ -118,8 +101,10 @@ function submitToAppsScript(payload, requestId) {
         try {
             postForm.submit();
         } catch (_) {
-            sendFetchBackup();
-            cleanupAndResolve({ success: true, message: 'Thank you! Your information has been saved.' });
+            cleanupAndResolve({
+                success: false,
+                message: 'We could not send your information. Please try again or contact NI Group.'
+            });
         }
     });
 }
@@ -290,12 +275,6 @@ async function submitWebsiteForm(form) {
         const wantsHomepageBrochure = form.id === 'leadForm' && formData.get('downloadBrochure') === 'yes' && Boolean(resolveBrochure(selectedProject));
         const isBrochureForm = Boolean(form.dataset.downloadProject) || wantsHomepageBrochure || /brochure/i.test(form.dataset.formId || '') || /brochure/i.test(form.id || '');
 
-        // Start brochure download immediately on user submit gesture so browsers never block the download popup, while syncing data to Google Sheet in parallel
-        let downloadPromise = null;
-        if (isBrochureForm && resolveBrochure(form.dataset.downloadProject || selectedProject)) {
-            downloadPromise = startBrochureDownload(form, selectedProject);
-        }
-
         const result = await submitToAppsScript(payload, requestId);
         if (result.success !== true) {
             throw new Error(result.message || 'The form service could not save your submission.');
@@ -313,8 +292,8 @@ async function submitWebsiteForm(form) {
             : form.dataset.successMessage || (isBrochureForm ? 'Thank you! Your details have been saved and your brochure is downloading.' : (result.message || 'Thank you. Your submission has been received.'));
         showStatus(form, submissionMessage, result.emailSent === false ? 'error' : 'success');
 
-        if (downloadPromise) {
-            const downloaded = await downloadPromise;
+        if (isBrochureForm && resolveBrochure(form.dataset.downloadProject || selectedProject)) {
+            const downloaded = await startBrochureDownload(form, selectedProject);
             if (!downloaded) {
                 showStatus(form, 'Your information was received, but the brochure download could not start. Please contact NI Group.', 'error');
             }

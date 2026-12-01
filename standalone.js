@@ -341,6 +341,25 @@ function initAIChatbotAndPopups() {
     };
 }
 
+function initMobileFormWidgetAvoidance() {
+    const assistant = document.querySelector('.ni-ai-agent');
+    const forms = document.querySelectorAll('form');
+    if (!assistant || !forms.length || !('IntersectionObserver' in window)) return;
+
+    const visibleForms = new Set();
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                visibleForms.add(entry.target);
+            } else {
+                visibleForms.delete(entry.target);
+            }
+        });
+        assistant.classList.toggle('form-in-view', visibleForms.size > 0);
+    }, { threshold: 0.01 });
+
+    forms.forEach(form => observer.observe(form));
+}
 
 function initHomepagePopupAndTestimonials() {
     const popup = document.getElementById('leadPopup');
@@ -389,5 +408,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollAnimations();
     initProjectGalleryAndCarousels();
     initAIChatbotAndPopups();
+    initMobileFormWidgetAvoidance();
     initializeFormSubmissions();
 });
