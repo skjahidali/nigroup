@@ -2085,3 +2085,45 @@ a {
         height: 310px;
     }
 }
+
+/* Use native horizontal scrolling so arrows, swipes and snap points work together. */
+.project-carousel-shell {
+    position: relative;
+    width: 100%;
+}
+
+.amenities-carousel,
+.gallery-carousel {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.amenities-carousel::-webkit-scrollbar,
+.gallery-carousel::-webkit-scrollbar {
+    display: none;
+}
+
+.amenities-grid,
+.gallery-grid {
+    transform: none !important;
+}
+
+.amenity-card,
+.gallery-item {
+    scroll-snap-align: center;
+}
+
+.gallery-nav[hidden],
+.carousel-nav[hidden],
+.gallery-dots[hidden] {
+    display: none !important;
+}
+
+.gallery-nav:disabled,
+.carousel-nav:disabled {
+    cursor: not-allowed;
+    opacity: .45;
+}

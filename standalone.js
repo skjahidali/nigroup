@@ -235,10 +235,154 @@ function initializeLeadPopup() {
     }, 3500);
 }
 
+function initializeProjectCarousel(viewportSelector, trackSelector, previousSelector, nextSelector, dotsSelector) {
+    const viewport = document.querySelector(viewportSelector);
+    const track = viewport?.querySelector(trackSelector);
+    if (!viewport || !track) return () => {};
+
+    const slides = Array.from(track.children);
+    if (slides.length === 0) return () => {};
+
+    const previousButton = viewport.querySelector(previousSelector);
+    const nextButton = viewport.querySelector(nextSelector);
+    const dotsContainer = dotsSelector ? document.querySelector(dotsSelector) : null;
+    let updateFrame = 0;
+
+    let shell = viewport.parentElement;
+    if (!shell?.classList.contains('project-carousel-shell')) {
+        shell = document.createElement('div');
+        shell.className = 'project-carousel-shell';
+        viewport.parentElement.insertBefore(shell, viewport);
+        shell.appendChild(viewport);
+    }
+
+    [previousButton, nextButton].forEach((button) => {
+        if (button && button.parentElement !== shell) shell.appendChild(button);
+    });
+
+    if (dotsContainer) {
+        if (dotsContainer.parentElement !== shell.parentElement) {
+            shell.insertAdjacentElement('afterend', dotsContainer);
+        }
+
+        dotsContainer.replaceChildren();
+        slides.forEach((slide, index) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'gallery-dot';
+            dot.setAttribute('aria-label', `Show image ${index + 1} of ${slides.length}`);
+            dot.addEventListener('click', () => scrollToSlide(index));
+            dotsContainer.appendChild(dot);
+        });
+    }
+
+    const getActiveIndex = () => {
+        const viewportRect = viewport.getBoundingClientRect();
+        const styles = window.getComputedStyle(viewport);
+        const paddingLeft = Number.parseFloat(styles.paddingLeft) || 0;
+        const paddingRight = Number.parseFloat(styles.paddingRight) || 0;
+        const center = viewportRect.left + paddingLeft
+            + (viewport.clientWidth - paddingLeft - paddingRight) / 2;
+
+        return slides.reduce((nearestIndex, slide, index) => {
+            const rect = slide.getBoundingClientRect();
+            const slideCenter = rect.left + rect.width / 2;
+            const nearestRect = slides[nearestIndex].getBoundingClientRect();
+            const nearestCenter = nearestRect.left + nearestRect.width / 2;
+            return Math.abs(slideCenter - center) < Math.abs(nearestCenter - center)
+                ? index
+                : nearestIndex;
+        }, 0);
+    };
+
+    function scrollToSlide(index) {
+        const slide = slides[index];
+        if (!slide) return;
+
+        const viewportRect = viewport.getBoundingClientRect();
+        const slideRect = slide.getBoundingClientRect();
+        const styles = window.getComputedStyle(viewport);
+        const paddingLeft = Number.parseFloat(styles.paddingLeft) || 0;
+        const paddingRight = Number.parseFloat(styles.paddingRight) || 0;
+        const availableWidth = viewport.clientWidth - paddingLeft - paddingRight;
+        const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+        const target = viewport.scrollLeft + slideRect.left - viewportRect.left - paddingLeft
+            - Math.max(0, (availableWidth - slideRect.width) / 2);
+
+        viewport.scrollTo({
+            left: Math.max(0, Math.min(maxScroll, target)),
+            behavior: 'smooth'
+        });
+    }
+
+    const updateControls = () => {
+        updateFrame = 0;
+        const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+        const hasOverflow = slides.length > 1 && maxScroll > 1;
+        const activeIndex = getActiveIndex();
+
+        [previousButton, nextButton].forEach((button) => {
+            if (button) button.hidden = !hasOverflow;
+        });
+
+        if (previousButton) previousButton.disabled = !hasOverflow || viewport.scrollLeft <= 8;
+        if (nextButton) nextButton.disabled = !hasOverflow || viewport.scrollLeft >= maxScroll - 8;
+
+        if (dotsContainer) {
+            dotsContainer.hidden = !hasOverflow;
+            dotsContainer.querySelectorAll('.gallery-dot').forEach((dot, index) => {
+                const isActive = index === activeIndex;
+                dot.classList.toggle('active', isActive);
+                dot.setAttribute('aria-current', String(isActive));
+            });
+        }
+    };
+
+    const scheduleUpdate = () => {
+        if (!updateFrame) updateFrame = window.requestAnimationFrame(updateControls);
+    };
+
+    const move = (direction) => {
+        if (slides.length < 2) return;
+
+        const currentIndex = getActiveIndex();
+        const targetIndex = Math.max(0, Math.min(slides.length - 1, currentIndex + direction));
+        if (targetIndex !== currentIndex) scrollToSlide(targetIndex);
+    };
+
+    viewport.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    updateControls();
+
+    return move;
+}
+
+function initializeProjectCarousels() {
+    const moveGallery = initializeProjectCarousel(
+        '.gallery-carousel',
+        '.gallery-grid',
+        '.gallery-prev',
+        '.gallery-next',
+        '#galleryDots'
+    );
+    const moveAmenities = initializeProjectCarousel(
+        '.amenities-carousel',
+        '.amenities-grid',
+        '.amenities-prev',
+        '.amenities-next'
+    );
+
+    window.prevGallery = () => moveGallery(-1);
+    window.nextGallery = () => moveGallery(1);
+    window.prevAmenities = () => moveAmenities(-1);
+    window.nextAmenities = () => moveAmenities(1);
+}
+
 function initializeSiteInteractions() {
     initializeNavigation();
     initializeAIChat();
     initializeLeadPopup();
+    initializeProjectCarousels();
 
     window.moveTestimonials = (direction) => {
         const carousel = document.getElementById('testimonialCarousel');
