@@ -186,9 +186,59 @@ function initializeAIChat() {
     };
 }
 
+function initializeLeadPopup() {
+    const popup = document.getElementById('leadPopup');
+    if (!popup) return;
+
+    const closeButton = popup.querySelector('.close-popup');
+    let returnFocus = null;
+
+    popup.setAttribute('aria-hidden', String(!popup.classList.contains('show')));
+
+    window.openPopup = () => {
+        if (popup.classList.contains('show')) return;
+
+        returnFocus = document.activeElement;
+        popup.classList.add('show');
+        popup.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('lead-popup-open');
+        window.setTimeout(() => {
+            if (popup.classList.contains('show')) closeButton?.focus();
+        }, 500);
+    };
+
+    window.closePopup = () => {
+        if (!popup.classList.contains('show')) return;
+
+        popup.classList.remove('show');
+        popup.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('lead-popup-open');
+
+        if (returnFocus instanceof HTMLElement && returnFocus.isConnected && !popup.contains(returnFocus)) {
+            returnFocus.focus();
+        }
+        returnFocus = null;
+    };
+
+    popup.addEventListener('click', (event) => {
+        if (event.target === popup) window.closePopup();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && popup.classList.contains('show')) {
+            window.closePopup();
+        }
+    });
+
+    window.setTimeout(() => {
+        if (!popup.classList.contains('show')) window.openPopup();
+    }, 3500);
+}
+
 function initializeSiteInteractions() {
     initializeNavigation();
     initializeAIChat();
+    initializeLeadPopup();
 
     window.moveTestimonials = (direction) => {
         const carousel = document.getElementById('testimonialCarousel');

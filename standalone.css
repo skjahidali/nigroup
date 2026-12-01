@@ -3871,7 +3871,8 @@ html {
     scroll-padding-top: 90px;
 }
 
-body.nav-menu-open {
+body.nav-menu-open,
+body.lead-popup-open {
     overflow: hidden;
 }
 
