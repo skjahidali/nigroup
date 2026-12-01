@@ -182,7 +182,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ─── LOGO IMAGE — BIG & CLEAR ────────────────────── */
 .logo-img {
-    height: 92px;
+    height: 112px;
     max-width: 220px;
     width: auto;
     transition: all .45s cubic-bezier(.4,0,.2,1);
@@ -192,7 +192,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .header.scrolled .logo-img {
-    height: 64px;
+    height: 76px;
 }
 
 
@@ -2902,6 +2902,7 @@ body {
 }
 
 .nav-dropdown:hover .nav-dropdown-menu,
+.nav-dropdown:focus-within .nav-dropdown-menu,
 .nav-dropdown.open .nav-dropdown-menu {
     opacity: 1;
     visibility: visible;
@@ -3451,7 +3452,7 @@ body {
 }
 
 @media (max-width: 600px) {
-    .testimonial-wrapper { padding: 0 12px; overflow: hidden; }
+    .testimonial-wrapper { padding: 0 12px 58px; overflow: hidden; }
     .testimonials-carousel {
         display: flex !important;
         gap: 14px;
@@ -3468,7 +3469,17 @@ body {
         max-width: 100% !important;
         padding: 24px !important;
     }
-    .testimonial-btn { display: none !important; }
+    .testimonial-btn {
+        display: flex !important;
+        top: auto;
+        bottom: 0;
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+        transform: none;
+    }
+    .testimonial-btn.prev { left: calc(50% - 54px); }
+    .testimonial-btn.next { right: calc(50% - 54px); }
 }
 
 @media (max-width: 480px) {
