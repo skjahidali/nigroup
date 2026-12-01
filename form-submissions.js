@@ -8,16 +8,58 @@ const pendingSubmissions = new Map();
 const brochureDownloads = new Map([
     ['INVICTA', { url: 'Project Photo/INVICTA - Kalikapur/Invicta-Brochure.pdf', filename: 'Invicta-Brochure.pdf' }],
     ['IRA Residency', { url: 'Project Photo/IRA/IRA RESIDENCY E BROCHURE NIG.pdf', filename: 'IRA-Residency-Brochure.pdf' }],
-    ['IRA – RESIDENCY', { url: 'Project Photo/IRA/IRA RESIDENCY E BROCHURE NIG.pdf', filename: 'IRA-Residency-Brochure.pdf' }],
     ['IRIS', { url: 'Project Photo/IRIS/IRIS_Brochure_20241202_155121_0000.pdf', filename: 'IRIS-Brochure.pdf' }],
     ['IQRA', { url: 'Project Photo/IQRA Enclave/Iqra Enclave Brochure.pdf', filename: 'Iqra-Enclave-Brochure.pdf' }]
 ]);
 
+const PROJECT_ALIASES = [
+    { key: 'INVICTA', match: /\binvicta\b/i },
+    { key: 'IRIS', match: /\biris\b/i },
+    { key: 'IQRA', match: /\biqra\b/i },
+    { key: 'PARADIZIA', match: /\bparadizia\b/i },
+    { key: 'INAYA Residency', match: /\binaya\b/i },
+    { key: 'INARA Metro', match: /\binara\b/i },
+    { key: 'IRA Residency', match: /\bira\b/i }
+];
+
 let responseListenerInstalled = false;
 
+function normalizeProjectName(value) {
+    const name = String(value || '').trim();
+    const project = PROJECT_ALIASES.find(item => item.match.test(name));
+    return project ? project.key : name;
+}
+
+function detectProjectFromContext(form) {
+    const candidates = [
+        form?.dataset?.downloadProject,
+        form?.dataset?.project,
+        form?.querySelector('[name="project"]')?.value,
+        form?.dataset?.serviceInterestedIn,
+        form?.dataset?.formName,
+        document.title,
+        window.location.pathname
+    ];
+
+    for (const candidate of candidates) {
+        if (!candidate) continue;
+        const found = PROJECT_ALIASES.find(item => item.match.test(String(candidate)));
+        if (found) return found.key;
+    }
+    return '';
+}
+
 function showStatus(form, message, state) {
-    const status = form.querySelector('[data-form-status]');
-    if (!status) return;
+    let status = form.querySelector('[data-form-status]');
+    if (!status) {
+        status = document.createElement('div');
+        status.dataset.formStatus = '';
+        status.className = 'form-status';
+        status.style.marginTop = '12px';
+        status.style.fontSize = '0.95rem';
+        status.style.fontWeight = '500';
+        form.appendChild(status);
+    }
 
     status.textContent = message;
     status.dataset.state = state;
@@ -139,9 +181,9 @@ function getFileMimeType(file) {
         : extensionTypes[extension] || '';
 }
 
-function getServiceInterestedIn(form, formData) {
-    const project = formData.get('project');
-    const interest = formData.get('bhkType');
+function getServiceInterestedIn(form, formData, detectedProject) {
+    const project = normalizeProjectName(formData.get('project') || detectedProject);
+    const interest = formData.get('bhkType') || formData.get('propertyType') || formData.get('service');
     if (project && interest) return `${project} - ${interest}`;
     if (project) return String(project);
     if (interest) return String(interest);
@@ -150,8 +192,9 @@ function getServiceInterestedIn(form, formData) {
 
 function resolveBrochure(projectKey) {
     if (!projectKey) return null;
-    if (brochureDownloads.has(projectKey)) return brochureDownloads.get(projectKey);
-    const normalized = projectKey.trim().toLowerCase();
+    const projectName = normalizeProjectName(projectKey);
+    if (brochureDownloads.has(projectName)) return brochureDownloads.get(projectName);
+    const normalized = projectName.toLowerCase();
     for (const [key, val] of brochureDownloads.entries()) {
         if (key.toLowerCase() === normalized || normalized.includes(key.toLowerCase())) {
             return val;
@@ -209,6 +252,34 @@ async function startBrochureDownload(form, selectedProject) {
     }
 }
 
+function normalizeFieldNames(form, payload, detectedProject) {
+    const nameInput = form.querySelector('[name="name"], [name="fullName"], [name="customerName"], [name="yourName"], input[type="text"]');
+    if (!payload.get('name') && nameInput?.value) {
+        payload.set('name', nameInput.value.trim());
+    }
+
+    const emailInput = form.querySelector('[name="email"], [name="emailAddress"], [name="yourEmail"], input[type="email"]');
+    if (!payload.get('email') && emailInput?.value) {
+        payload.set('email', emailInput.value.trim());
+    }
+
+    const phoneInput = form.querySelector('[name="phone"], [name="mobile"], [name="phoneNumber"], [name="yourPhone"], input[type="tel"]');
+    const phone = payload.get('mobile') || payload.get('phone') || phoneInput?.value;
+    if (phone) {
+        payload.set('mobile', phone.trim());
+    }
+
+    const messageInput = form.querySelector('[name="message"], [name="comments"], [name="query"], textarea');
+    if (!payload.get('message') && messageInput?.value) {
+        payload.set('message', messageInput.value.trim());
+    }
+
+    const project = payload.get('project') || detectedProject;
+    if (project) {
+        payload.set('project', normalizeProjectName(project));
+    }
+}
+
 async function submitWebsiteForm(form) {
     if (form.dataset.submitting === 'true') return;
     if (!form.reportValidity()) return;
@@ -233,7 +304,8 @@ async function submitWebsiteForm(form) {
         const requestId = form.dataset.requestId || createRequestId();
         form.dataset.requestId = requestId;
         const formData = new FormData(form);
-        const selectedProject = String(formData.get('project') || form.dataset.downloadProject || '');
+        const detectedProject = detectProjectFromContext(form);
+        const selectedProject = normalizeProjectName(formData.get('project') || form.dataset.downloadProject || detectedProject || '');
         const payload = new URLSearchParams();
         const fileInput = form.querySelector('input[type="file"]');
         const file = fileInput?.files?.[0];
@@ -242,12 +314,21 @@ async function submitWebsiteForm(form) {
             if (typeof value === 'string' && name !== 'website') payload.append(name, value.trim());
         }
 
-        payload.set('formId', form.dataset.formId || form.id || 'website_form');
+        normalizeFieldNames(form, payload, detectedProject);
+
+        let resolvedFormId = form.dataset.formId || form.id || '';
+        if (!resolvedFormId || resolvedFormId === 'brochureForm' || resolvedFormId === 'projectForm' || resolvedFormId === 'enquiryForm') {
+            resolvedFormId = /paradizia/i.test(selectedProject) && form.querySelector('[name="bhkType"], [name="propertyType"]')
+                ? 'paradizia_consultation'
+                : 'project_brochure_request';
+        }
+
+        payload.set('formId', resolvedFormId);
         payload.set('requestId', requestId);
         payload.set('pageUrl', `${window.location.origin}${window.location.pathname}`);
         payload.set('pageOrigin', window.location.origin);
         payload.set('companyName', String(formData.get('companyName') || ''));
-        payload.set('serviceInterestedIn', getServiceInterestedIn(form, formData));
+        payload.set('serviceInterestedIn', getServiceInterestedIn(form, formData, detectedProject));
         payload.set('website', '');
 
         if (fileInput) {
@@ -273,7 +354,7 @@ async function submitWebsiteForm(form) {
         }
 
         const wantsHomepageBrochure = form.id === 'leadForm' && formData.get('downloadBrochure') === 'yes' && Boolean(resolveBrochure(selectedProject));
-        const isBrochureForm = Boolean(form.dataset.downloadProject) || wantsHomepageBrochure || /brochure/i.test(form.dataset.formId || '') || /brochure/i.test(form.id || '');
+        const isBrochureForm = Boolean(form.dataset.downloadProject) || wantsHomepageBrochure || resolvedFormId === 'project_brochure_request' || /brochure/i.test(form.id || '');
 
         const result = await submitToAppsScript(payload, requestId);
         if (result.success !== true) {
@@ -327,7 +408,7 @@ export function initializeFormSubmissions() {
         link.download = brochure.filename;
     });
 
-    document.querySelectorAll('[data-form-id] input[type="tel"]').forEach(input => {
+    document.querySelectorAll('form input[type="tel"]').forEach(input => {
         const validatePhone = () => {
             const digits = input.value.replace(/\D/g, '');
             const invalid = input.value.trim() && (digits.length < 7 || digits.length > 15);
@@ -338,17 +419,38 @@ export function initializeFormSubmissions() {
         validatePhone();
     });
 
-    // Capture-phase submit listener prevents any page reload across all project/brochure/lead/career/newsletter forms
+    // Capture-phase submit listener intercepts all project, brochure, lead, career, and newsletter forms
     document.addEventListener('submit', event => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement)) return;
-        if (form.dataset.formId || form.id === 'leadForm' || form.id === 'brochureForm' || form.classList.contains('brochure-request-form')) {
+        if (form.dataset.noAjax === 'true') return;
+
+        const isProjectPage = PROJECT_ALIASES.some(item => item.match.test(window.location.pathname) || item.match.test(document.title));
+        const shouldHandle = Boolean(
+            form.dataset.formId ||
+            form.id === 'leadForm' ||
+            form.id === 'brochureForm' ||
+            form.classList.contains('brochure-request-form') ||
+            isProjectPage
+        );
+
+        if (shouldHandle) {
             if (!form.dataset.formId) {
-                form.dataset.formId = form.id || 'project_brochure_request';
+                const detected = detectProjectFromContext(form);
+                form.dataset.formId = (/paradizia/i.test(detected) && form.querySelector('[name="bhkType"], [name="propertyType"]'))
+                    ? 'paradizia_consultation'
+                    : 'project_brochure_request';
             }
             event.preventDefault();
             event.stopPropagation();
             void submitWebsiteForm(form);
         }
     }, true);
+}
+
+// Auto-initialize when loaded directly via <script type="module" src="./form-submissions.js"></script>
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initializeFormSubmissions());
+} else {
+    initializeFormSubmissions();
 }
