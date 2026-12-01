@@ -576,8 +576,9 @@ opacity:0;
 
     .logo-img,
     .header.scrolled .logo-img {
-        height: 58px !important;
-        max-width: 154px;
+        width: 76px;
+        height: 76px !important;
+        max-width: 76px;
     }
 
     .menu-toggle {
@@ -722,8 +723,6 @@ opacity:0;
     box-shadow: 0 12px 38px rgba(0,0,0,.28);
     animation: heroFade 1.4s .15s both;
 }
-.hero-badge::before { content: '◆'; font-size: 8px; color: var(--accent); }
-
 .hero-title {
     font-size: clamp(3.2rem, 8.5vw, 6.4rem);
     line-height: 1.0;
@@ -785,7 +784,6 @@ opacity:0;
     gap: 18px;
     flex-wrap: wrap;
     margin-bottom: 60px;
-    animation: heroFade 1.4s .55s both;
 }
 
 .btn {
@@ -3432,8 +3430,7 @@ body {
     .hero-badge,
     .hero-title,
     .hero-tagline,
-    .hero-desc,
-    .hero-ctas {
+    .hero-desc {
         animation-duration: .9s !important;
         animation-delay: 0 !important;
     }

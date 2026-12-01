@@ -1014,8 +1014,35 @@ a {
         margin-top: -15px;
     }
 
-    .project-info-items {
-        grid-template-columns: repeat(5, minmax(78vw, 1fr));
+    .project-info-bar .project-info-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        min-width: 0;
+        overflow: visible;
+        scroll-snap-type: none;
+        gap: 10px;
+        padding: 8px 0;
+    }
+
+    .pii-item {
+        min-width: 0;
+        min-height: 88px;
+        padding: 12px;
+    }
+
+    .pii-label {
+        font-size: .66rem;
+        line-height: 1.35;
+        letter-spacing: .06em;
+    }
+
+    .pii-value {
+        font-size: .86rem;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .pii-item:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
     }
 
     .po-highlights {
@@ -1229,21 +1256,18 @@ a {
     }
 
     .project-info-bar {
-        overflow-x: auto;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
+        overflow: visible;
     }
 
-    .project-info-bar::-webkit-scrollbar {
-        display: none;
-    }
-
-    .project-info-items {
-        padding: 8px 0;
+    .project-info-bar .project-info-items {
+        min-width: 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+        scroll-snap-type: none;
     }
 
     .pii-item {
-        min-height: 76px;
+        min-height: 88px;
     }
 }
 
