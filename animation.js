@@ -42,8 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll(
         ".projects-grid, .vm-grid, .features-grid, " +
-        ".services-grid, .testimonials-grid, .blog-grid, " +
-        ".gallery-grid, .team-grid"
+        ".services-grid, .testimonials-grid, .blog-grid, .team-grid"
     ).forEach(grid => {
         grid.classList.add("motion-stagger");
         grid.classList.add("motion-reveal");

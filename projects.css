@@ -2080,9 +2080,13 @@ a {
 
 @media (max-width: 480px) {
     .gallery-item {
-        flex: 0 0 84vw;
-        width: 84vw;
+        flex: 0 0 min(300px, calc(100vw - 100px));
+        width: min(300px, calc(100vw - 100px));
         height: 310px;
+    }
+
+    .amenity-card {
+        flex-basis: min(270px, calc(100vw - 100px));
     }
 }
 
